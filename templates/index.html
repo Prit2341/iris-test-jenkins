@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Iris Dataset</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 30px; background: #f4f4f4; }
+    h1 { color: #333; }
+    .summary { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 30px; }
+    .card { background: white; border-radius: 8px; padding: 16px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); min-width: 200px; }
+    .card h3 { margin: 0 0 10px; color: #555; text-transform: capitalize; }
+    .card p { margin: 4px 0; font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 6px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; }
+    th { background: #4a90e2; color: white; padding: 10px; text-align: left; font-size: 13px; }
+    td { padding: 8px 10px; border-bottom: 1px solid #eee; font-size: 13px; }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) { background: #f9f9f9; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; color: white; }
+    .setosa { background: #e74c3c; }
+    .versicolor { background: #2ecc71; }
+    .virginica { background: #3498db; }
+  </style>
+</head>
+<body>
+  <h1>Iris Dataset Viewer</h1>
+  <h2>Species Summary (Mean Values)</h2>
+  <div class="summary" id="summary"></div>
+  <h2>All Records</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Sepal Length</th>
+        <th>Sepal Width</th>
+        <th>Petal Length</th>
+        <th>Petal Width</th>
+        <th>Species</th>
+      </tr>
+    </thead>
+    <tbody id="table-body"></tbody>
+  </table>
+
+  <script>
+    fetch('/api/summary').then(r => r.json()).then(data => {
+      const div = document.getElementById('summary');
+      const species = ['setosa', 'versicolor', 'virginica'];
+      species.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `<h3>${s}</h3>
+          <p>Sepal Length: ${data['sepal length (cm)'][s]}</p>
+          <p>Sepal Width: ${data['sepal width (cm)'][s]}</p>
+          <p>Petal Length: ${data['petal length (cm)'][s]}</p>
+          <p>Petal Width: ${data['petal width (cm)'][s]}</p>`;
+        div.appendChild(card);
+      });
+    });
+
+    fetch('/api/data').then(r => r.json()).then(rows => {
+      const tbody = document.getElementById('table-body');
+      rows.forEach((row, i) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${i + 1}</td>
+          <td>${row['sepal length (cm)']}</td>
+          <td>${row['sepal width (cm)']}</td>
+          <td>${row['petal length (cm)']}</td>
+          <td>${row['petal width (cm)']}</td>
+          <td><span class="badge ${row.species}">${row.species}</span></td>`;
+        tbody.appendChild(tr);
+      });
+    });
+  </script>
+</body>
+</html>
