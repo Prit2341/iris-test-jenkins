@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    triggers {
+        pollSCM('* * * * *')
+    }
+
     environment {
         IMAGE_NAME = 'iris-app'
         CONTAINER_NAME = 'iris-app-container'
@@ -49,8 +53,11 @@ print('Test passed: iris data loaded successfully')
             echo "App running at http://localhost:${PORT}"
         }
         failure {
-            sh 'docker stop $CONTAINER_NAME || true'
-            sh 'docker rm $CONTAINER_NAME || true'
+            sh 'docker stop $CONTAINER_NAME 2>/dev/null || true'
+            sh 'docker rm $CONTAINER_NAME 2>/dev/null || true'
+        }
+        always {
+            echo "Build finished with status: ${currentBuild.currentResult}"
         }
     }
 }
